@@ -1,18 +1,18 @@
-# SigmaOS-SigmaOS-player Component Wiki
+# SigmaOS-player Component Wiki
 
 ## Overview
-SigmaOS-SigmaOS-player provides Video player (mpv-backed) for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
+SigmaOS-player provides component for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
 
 ## Principles
-- Single Responsibility
-- SigmaOS-player Abstraction
-- Fail-Fast on SigmaOS-player Initialization Errors
-- Deterministic SigmaOS-player Setup
-- Clear Abstraction Over SigmaOS-player APIs
-- Composition over Inheritance for SigmaOS-player extensions
+- **Single Responsibility**: Each component has a single well-defined purpose
+- **SigmaOS-player Abstraction**: Clear abstraction over the component's APIs and functionality
+- **Fail-Fast on SigmaOS-player Initialization Errors**: Fail-fast principle for initialization errors
+- **Deterministic SigmaOS-player Setup**: Deterministic initialization and configuration
+- **Clear Abstraction Over SigmaOS-player APIs**: Well-defined, clear APIs
+- **Composition over Inheritance for SigmaOS-player extensions**: Use composition patterns for extensions
 
 ## Architecture
-SigmaOS-SigmaOS-player follows a SigmaOS-player pattern:
+SigmaOS-player follows a SigmaOS-player pattern:
 - **SigmaOS-player Core**: Provides SigmaOS-player support, SigmaOS-player management, and SigmaOS-player tracking
 - **Management**: Supports SigmaOS-player management, SigmaOS-player configuration, and SigmaOS-player lifecycle
 - **Tracking**: Supports SigmaOS-player status, SigmaOS-player tracking, and SigmaOS-player lifecycle
@@ -20,10 +20,10 @@ SigmaOS-SigmaOS-player follows a SigmaOS-player pattern:
 
 ## API
 The component provides the following public APIs:
--  - Manage a SigmaOS-player by given configuration
--  - Register a SigmaOS-player by given name
--  - Get SigmaOS-player status and SigmaOS-player availability
--  - Track SigmaOS-player management and SigmaOS-player tracking
+- Manage a SigmaOS-player by given configuration
+- Register a SigmaOS-player by given name
+- Get SigmaOS-player status and SigmaOS-player availability
+- Track SigmaOS-player management and SigmaOS-player tracking
 - Error types for SigmaOS-player failure scenarios or unsupported SigmaOS-player types
 
 ## Test Structure (Arrange-Act-ASSERT)
@@ -32,11 +32,8 @@ All tests follow the AAA pattern:
 2. **Act**: Execute the code under test (SigmaOS-player init, SigmaOS-player management)
 3. **Assert**: Verify the expected SigmaOS-player results
 
-Example:
-
-
 ## Development
-- Follows Rust best practices with 
+- Follows best practices with clear abstraction boundaries
 - SigmaOS-player initialization is best-effort; gracefully degrades on unsupported configurations
 - Comprehensive error types for all SigmaOS-player failure scenarios
 - Unit tests provided for SigmaOS-player management and configuration
