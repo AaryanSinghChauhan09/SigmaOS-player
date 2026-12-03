@@ -376,7 +376,7 @@ impl KeybindingMap {
         self.bindings.is_empty()
     }
 
-    /// Return the default Omarchy-inspired keybinding set.
+    /// Return the default SigmaOS-inspired keybinding set.
     pub fn default_bindings() -> Self {
         let mut map = Self::new();
         for (k, a) in [
