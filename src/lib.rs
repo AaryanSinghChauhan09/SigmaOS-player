@@ -1,9 +1,9 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 #![forbid(unsafe_code)]
 
 //! # SigmaOS Player — mpv-backed Video Player
 //!
-//! Inspired by the Omarchy desktop philosophy, Hyprland's tiling paradigm,
+//! SigmaOS-native component's tiling paradigm,
 //! and the Catppuccin Mocha colour palette — this crate models the full
 //! lifecycle of media playback: file metadata, codec information, playback
 //! state machine, subtitle track selection, speed/volume control, playlist
