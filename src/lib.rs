@@ -32,7 +32,10 @@ pub enum PlayerError {
     /// A playback speed outside the allowed range was supplied.
     SpeedOutOfRange(f32),
     /// An operation was attempted while the player was in an incompatible state.
-    InvalidState { current: PlaybackState, operation: &'static str },
+    InvalidState {
+        current: PlaybackState,
+        operation: &'static str,
+    },
     /// The requested subtitle track index does not exist.
     SubtitleTrackNotFound(usize),
     /// A keybinding action string was empty.
@@ -46,24 +49,17 @@ pub enum PlayerError {
 impl fmt::Display for PlayerError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            PlayerError::FileNotFound(p) =>
-                write!(f, "file not found: {}", p.display()),
-            PlayerError::UnknownCodec(c) =>
-                write!(f, "unknown codec: {c}"),
-            PlayerError::VolumeOutOfRange(v) =>
-                write!(f, "volume {v} is out of range 0–200"),
-            PlayerError::SpeedOutOfRange(s) =>
-                write!(f, "speed {s:.2}x is out of range 0.1–4.0"),
-            PlayerError::InvalidState { current, operation } =>
-                write!(f, "cannot perform '{operation}' while in state {current}"),
-            PlayerError::SubtitleTrackNotFound(i) =>
-                write!(f, "subtitle track {i} not found"),
-            PlayerError::EmptyAction =>
-                write!(f, "keybinding action must not be empty"),
-            PlayerError::EmptyPlaylist =>
-                write!(f, "playlist is empty"),
-            PlayerError::DuplicateKeybinding(k) =>
-                write!(f, "duplicate keybinding: {k}"),
+            PlayerError::FileNotFound(p) => write!(f, "file not found: {}", p.display()),
+            PlayerError::UnknownCodec(c) => write!(f, "unknown codec: {c}"),
+            PlayerError::VolumeOutOfRange(v) => write!(f, "volume {v} is out of range 0–200"),
+            PlayerError::SpeedOutOfRange(s) => write!(f, "speed {s:.2}x is out of range 0.1–4.0"),
+            PlayerError::InvalidState { current, operation } => {
+                write!(f, "cannot perform '{operation}' while in state {current}")
+            }
+            PlayerError::SubtitleTrackNotFound(i) => write!(f, "subtitle track {i} not found"),
+            PlayerError::EmptyAction => write!(f, "keybinding action must not be empty"),
+            PlayerError::EmptyPlaylist => write!(f, "playlist is empty"),
+            PlayerError::DuplicateKeybinding(k) => write!(f, "duplicate keybinding: {k}"),
         }
     }
 }
@@ -98,16 +94,16 @@ pub enum Codec {
 impl fmt::Display for Codec {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Codec::H264     => write!(f, "H.264/AVC"),
-            Codec::H265     => write!(f, "H.265/HEVC"),
-            Codec::Av1      => write!(f, "AV1"),
-            Codec::Vp9      => write!(f, "VP9"),
-            Codec::Vp8      => write!(f, "VP8"),
-            Codec::Mpeg4    => write!(f, "MPEG-4"),
-            Codec::Aac      => write!(f, "AAC"),
-            Codec::Mp3      => write!(f, "MP3"),
-            Codec::Opus     => write!(f, "Opus"),
-            Codec::Flac     => write!(f, "FLAC"),
+            Codec::H264 => write!(f, "H.264/AVC"),
+            Codec::H265 => write!(f, "H.265/HEVC"),
+            Codec::Av1 => write!(f, "AV1"),
+            Codec::Vp9 => write!(f, "VP9"),
+            Codec::Vp8 => write!(f, "VP8"),
+            Codec::Mpeg4 => write!(f, "MPEG-4"),
+            Codec::Aac => write!(f, "AAC"),
+            Codec::Mp3 => write!(f, "MP3"),
+            Codec::Opus => write!(f, "Opus"),
+            Codec::Flac => write!(f, "FLAC"),
             Codec::Other(s) => write!(f, "{s}"),
         }
     }
@@ -117,16 +113,16 @@ impl Codec {
     /// Parse a codec identifier string into a [`Codec`].
     pub fn parse(s: &str) -> Result<Self, PlayerError> {
         match s.to_ascii_lowercase().as_str() {
-            "h264" | "avc"  => Ok(Codec::H264),
+            "h264" | "avc" => Ok(Codec::H264),
             "h265" | "hevc" => Ok(Codec::H265),
-            "av1"           => Ok(Codec::Av1),
-            "vp9"           => Ok(Codec::Vp9),
-            "vp8"           => Ok(Codec::Vp8),
-            "mpeg4" | "mp4v"=> Ok(Codec::Mpeg4),
-            "aac"           => Ok(Codec::Aac),
-            "mp3"           => Ok(Codec::Mp3),
-            "opus"          => Ok(Codec::Opus),
-            "flac"          => Ok(Codec::Flac),
+            "av1" => Ok(Codec::Av1),
+            "vp9" => Ok(Codec::Vp9),
+            "vp8" => Ok(Codec::Vp8),
+            "mpeg4" | "mp4v" => Ok(Codec::Mpeg4),
+            "aac" => Ok(Codec::Aac),
+            "mp3" => Ok(Codec::Mp3),
+            "opus" => Ok(Codec::Opus),
+            "flac" => Ok(Codec::Flac),
             other if !other.is_empty() => Ok(Codec::Other(other.to_string())),
             _ => Err(PlayerError::UnknownCodec(s.to_string())),
         }
@@ -134,8 +130,10 @@ impl Codec {
 
     /// Whether this codec carries video frames.
     pub fn is_video(&self) -> bool {
-        matches!(self, Codec::H264 | Codec::H265 | Codec::Av1
-                      | Codec::Vp9 | Codec::Vp8 | Codec::Mpeg4)
+        matches!(
+            self,
+            Codec::H264 | Codec::H265 | Codec::Av1 | Codec::Vp9 | Codec::Vp8 | Codec::Mpeg4
+        )
     }
 }
 
@@ -285,7 +283,11 @@ pub struct SubtitleTrack {
 impl fmt::Display for SubtitleTrack {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let forced = if self.is_forced { " [forced]" } else { "" };
-        write!(f, "[{}] {} — {}{}", self.index, self.language, self.label, forced)
+        write!(
+            f,
+            "[{}] {} — {}{}",
+            self.index, self.language, self.label, forced
+        )
     }
 }
 
@@ -305,9 +307,9 @@ pub enum PlaybackState {
 impl fmt::Display for PlaybackState {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            PlaybackState::Stopped   => write!(f, "Stopped"),
-            PlaybackState::Playing   => write!(f, "Playing"),
-            PlaybackState::Paused    => write!(f, "Paused"),
+            PlaybackState::Stopped => write!(f, "Stopped"),
+            PlaybackState::Playing => write!(f, "Playing"),
+            PlaybackState::Paused => write!(f, "Paused"),
             PlaybackState::Buffering => write!(f, "Buffering"),
         }
     }
@@ -337,9 +339,11 @@ impl KeybindingMap {
 
     /// Register a new keybinding. Returns an error if the action is empty or
     /// the key is already bound.
-    pub fn bind(&mut self, key: impl Into<String>, action: impl Into<String>)
-        -> Result<(), PlayerError>
-    {
+    pub fn bind(
+        &mut self,
+        key: impl Into<String>,
+        action: impl Into<String>,
+    ) -> Result<(), PlayerError> {
         let key = key.into();
         let action = action.into();
         if action.trim().is_empty() {
@@ -380,21 +384,22 @@ impl KeybindingMap {
     pub fn default_bindings() -> Self {
         let mut map = Self::new();
         for (k, a) in [
-            ("space",    "toggle-pause"),
-            ("q",        "quit"),
-            ("f",        "toggle-fullscreen"),
-            ("m",        "toggle-mute"),
-            ("right",    "seek-forward-5"),
-            ("left",     "seek-backward-5"),
-            ("up",       "volume-up-5"),
-            ("down",     "volume-down-5"),
-            (".",        "frame-step"),
-            (",",        "frame-step-back"),
-            ("l",        "playlist-next"),
-            ("h",        "playlist-prev"),
-            ("s",        "cycle-subtitles"),
+            ("space", "toggle-pause"),
+            ("q", "quit"),
+            ("f", "toggle-fullscreen"),
+            ("m", "toggle-mute"),
+            ("right", "seek-forward-5"),
+            ("left", "seek-backward-5"),
+            ("up", "volume-up-5"),
+            ("down", "volume-down-5"),
+            (".", "frame-step"),
+            (",", "frame-step-back"),
+            ("l", "playlist-next"),
+            ("h", "playlist-prev"),
+            ("s", "cycle-subtitles"),
         ] {
-            map.bind(k, a).expect("default bindings are unique and non-empty");
+            map.bind(k, a)
+                .expect("default bindings are unique and non-empty");
         }
         map
     }
@@ -520,7 +525,9 @@ impl Player {
 
     // --- state machine ---
 
-    pub fn state(&self) -> PlaybackState { self.state }
+    pub fn state(&self) -> PlaybackState {
+        self.state
+    }
 
     /// Start or resume playback. Requires at least one file in the playlist.
     pub fn play(&mut self) -> Result<(), PlayerError> {
@@ -528,9 +535,7 @@ impl Player {
             return Err(PlayerError::EmptyPlaylist);
         }
         match self.state {
-            PlaybackState::Stopped
-            | PlaybackState::Paused
-            | PlaybackState::Buffering => {
+            PlaybackState::Stopped | PlaybackState::Paused | PlaybackState::Buffering => {
                 self.state = PlaybackState::Playing;
                 Ok(())
             }
@@ -573,7 +578,9 @@ impl Player {
 
     // --- volume / speed ---
 
-    pub fn volume(&self) -> u8 { self.volume }
+    pub fn volume(&self) -> u8 {
+        self.volume
+    }
 
     /// Set volume in the range 0–200.
     pub fn set_volume(&mut self, v: u8) -> Result<(), PlayerError> {
@@ -584,11 +591,17 @@ impl Player {
         Ok(())
     }
 
-    pub fn muted(&self) -> bool { self.muted }
+    pub fn muted(&self) -> bool {
+        self.muted
+    }
 
-    pub fn toggle_mute(&mut self) { self.muted = !self.muted; }
+    pub fn toggle_mute(&mut self) {
+        self.muted = !self.muted;
+    }
 
-    pub fn speed(&self) -> f32 { self.speed }
+    pub fn speed(&self) -> f32 {
+        self.speed
+    }
 
     /// Set playback speed in the range 0.1–4.0.
     pub fn set_speed(&mut self, s: f32) -> Result<(), PlayerError> {
@@ -653,9 +666,9 @@ mod tests {
         let cases = [
             ("h264", Codec::H264),
             ("hevc", Codec::H265),
-            ("av1",  Codec::Av1),
-            ("vp9",  Codec::Vp9),
-            ("aac",  Codec::Aac),
+            ("av1", Codec::Av1),
+            ("vp9", Codec::Vp9),
+            ("aac", Codec::Aac),
             ("opus", Codec::Opus),
         ];
         for (input, expected) in cases {
@@ -745,8 +758,13 @@ mod tests {
         let result = player.pause();
         // Assert
         assert!(result.is_err());
-        assert!(matches!(result.unwrap_err(),
-            PlayerError::InvalidState { current: PlaybackState::Stopped, .. }));
+        assert!(matches!(
+            result.unwrap_err(),
+            PlayerError::InvalidState {
+                current: PlaybackState::Stopped,
+                ..
+            }
+        ));
     }
 
     #[test]
@@ -867,7 +885,11 @@ mod tests {
         let mut pl = Playlist::new();
         pl.loop_playlist = true;
         for name in ["a.mp4", "b.mp4", "c.mp4"] {
-            pl.push(MediaFile::builder(format!("/tmp/{name}")).duration_secs(60).build());
+            pl.push(
+                MediaFile::builder(format!("/tmp/{name}"))
+                    .duration_secs(60)
+                    .build(),
+            );
         }
 
         // Act — advance past end → wraps
@@ -889,7 +911,11 @@ mod tests {
         // Arrange
         let mut pl = Playlist::new();
         pl.loop_playlist = false;
-        pl.push(MediaFile::builder("/tmp/only.mp4").duration_secs(10).build());
+        pl.push(
+            MediaFile::builder("/tmp/only.mp4")
+                .duration_secs(10)
+                .build(),
+        );
 
         // Act — already at end, no loop
         let err = pl.next().unwrap_err();
