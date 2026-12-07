@@ -1,10 +1,10 @@
 [package]
-name = "sigmaos-media-component"
+name = "sigmaos-player"
 version = "0.1.0"
 edition = "2021"
 authors = ["SigmaOS Team"]
 license = "GPL-3.0-or-later"
-description = "SigmaOS media component with sophisticated implementation"
+description = "Video player (mpv-backed)"
 
 [dependencies]
 anyhow = "1.0"

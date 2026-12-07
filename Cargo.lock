@@ -180,7 +180,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sigmaos-media-component"
+name = "sigmaos-player"
 version = "0.1.0"
 dependencies = [
  "anyhow",
