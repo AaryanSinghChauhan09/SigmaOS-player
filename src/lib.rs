@@ -13,7 +13,7 @@
 
 use std::collections::HashMap;
 use std::fmt;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::Duration;
 
 // ---------------------------------------------------------------------------
@@ -179,7 +179,7 @@ impl MediaFile {
 
     /// Return `true` if this file contains a video stream.
     pub fn has_video(&self) -> bool {
-        self.video_codec.as_ref().map_or(false, |c| c.is_video())
+        self.video_codec.as_ref().is_some_and(|c| c.is_video())
     }
 
     /// Format duration as `HH:MM:SS`.
