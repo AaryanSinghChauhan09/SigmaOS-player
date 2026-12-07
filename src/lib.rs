@@ -442,7 +442,7 @@ impl Playlist {
 
     /// Advance to the next item. Returns `Err` if the playlist is empty or the
     /// end has been reached and looping is disabled.
-    pub fn next(&mut self) -> Result<&MediaFile, PlayerError> {
+    pub fn advance(&mut self) -> Result<&MediaFile, PlayerError> {
         if self.items.is_empty() {
             return Err(PlayerError::EmptyPlaylist);
         }
@@ -893,9 +893,9 @@ mod tests {
         }
 
         // Act — advance past end → wraps
-        pl.next().unwrap(); // cursor = 1
-        pl.next().unwrap(); // cursor = 2
-        pl.next().unwrap(); // cursor = 0 (looped)
+        pl.advance().unwrap(); // cursor = 1
+        pl.advance().unwrap(); // cursor = 2
+        pl.advance().unwrap(); // cursor = 0 (looped)
 
         // Assert
         assert_eq!(pl.cursor(), 0);
@@ -918,7 +918,7 @@ mod tests {
         );
 
         // Act — already at end, no loop
-        let err = pl.next().unwrap_err();
+        let err = pl.advance().unwrap_err();
         assert_eq!(err, PlayerError::EmptyPlaylist);
     }
 
