@@ -11,6 +11,7 @@
 //!
 //! All logic is pure-std; no external crates are required.
 
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt;
 use std::path::PathBuf;
@@ -44,6 +45,8 @@ pub enum PlayerError {
     EmptyPlaylist,
     /// Duplicate keybinding detected.
     DuplicateKeybinding(String),
+    /// Filesystem/serialization error.
+    Io(String),
 }
 
 impl fmt::Display for PlayerError {
@@ -60,6 +63,7 @@ impl fmt::Display for PlayerError {
             PlayerError::EmptyAction => write!(f, "keybinding action must not be empty"),
             PlayerError::EmptyPlaylist => write!(f, "playlist is empty"),
             PlayerError::DuplicateKeybinding(k) => write!(f, "duplicate keybinding: {k}"),
+            PlayerError::Io(m) => write!(f, "io error: {m}"),
         }
     }
 }
@@ -71,7 +75,7 @@ impl std::error::Error for PlayerError {}
 // ---------------------------------------------------------------------------
 
 /// Video or audio codec supported by the mpv backend.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Codec {
     H264,
     H265,
@@ -142,7 +146,7 @@ impl Codec {
 // ---------------------------------------------------------------------------
 
 /// Metadata describing a media file on disk.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MediaFile {
     pub path: PathBuf,
     pub video_codec: Option<Codec>,
@@ -253,7 +257,7 @@ impl MediaFileBuilder {
 // ---------------------------------------------------------------------------
 
 /// Language tag following BCP 47 (e.g. `"en"`, `"pt-BR"`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LanguageTag(String);
 
 impl LanguageTag {
@@ -272,7 +276,7 @@ impl fmt::Display for LanguageTag {
 }
 
 /// A subtitle track embedded in or sideloaded alongside the media file.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SubtitleTrack {
     pub index: usize,
     pub language: LanguageTag,
@@ -296,7 +300,7 @@ impl fmt::Display for SubtitleTrack {
 // ---------------------------------------------------------------------------
 
 /// Every state the player can be in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PlaybackState {
     Stopped,
     Playing,
@@ -320,14 +324,14 @@ impl fmt::Display for PlaybackState {
 // ---------------------------------------------------------------------------
 
 /// A single keybinding: one keyboard shortcut → one named action.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Keybinding {
     pub key: String,
     pub action: String,
 }
 
 /// A validated map of keyboard shortcuts to player actions.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Serialize, Deserialize)]
 pub struct KeybindingMap {
     bindings: HashMap<String, String>,
 }
@@ -410,7 +414,7 @@ impl KeybindingMap {
 // ---------------------------------------------------------------------------
 
 /// An ordered list of media files with a cursor tracking the current item.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Serialize, Deserialize)]
 pub struct Playlist {
     items: Vec<MediaFile>,
     cursor: usize,
@@ -480,6 +484,11 @@ impl Playlist {
         Ok(&self.items[self.cursor])
     }
 
+    /// All playlist items.
+    pub fn items(&self) -> &[MediaFile] {
+        &self.items
+    }
+
     pub fn cursor(&self) -> usize {
         self.cursor
     }
@@ -494,7 +503,7 @@ impl Playlist {
 /// Owns the playlist, tracks playback state, and enforces invariants
 /// (e.g. volume range, speed range) so the mpv subprocess is never handed
 /// invalid values.
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Player {
     state: PlaybackState,
     /// Volume: 0–200 (100 = original level).
@@ -641,6 +650,19 @@ impl Player {
 
     pub fn active_subtitle(&self) -> Option<usize> {
         self.active_subtitle
+    }
+
+    /// Persist player state (playlist, volume, speed, keybindings) as JSON.
+    pub fn save_to(&self, path: impl AsRef<std::path::Path>) -> Result<(), PlayerError> {
+        let data =
+            serde_json::to_string_pretty(self).map_err(|e| PlayerError::Io(e.to_string()))?;
+        std::fs::write(path, data).map_err(|e| PlayerError::Io(e.to_string()))
+    }
+
+    /// Load persisted player state.
+    pub fn load_from(path: impl AsRef<std::path::Path>) -> Result<Self, PlayerError> {
+        let data = std::fs::read_to_string(path).map_err(|e| PlayerError::Io(e.to_string()))?;
+        serde_json::from_str(&data).map_err(|e| PlayerError::Io(e.to_string()))
     }
 }
 
