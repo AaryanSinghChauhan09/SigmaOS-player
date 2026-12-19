@@ -1,6 +1,6 @@
 ---
 name: sigmaos-player-maintenance
-description: Maintain SigmaOS-player (system): Video player (mpv-backed)
+description: "Maintain SigmaOS-player (system): Video player (mpv-backed)"
 ---
 
 # SigmaOS-player Maintenance & Parity Skill
