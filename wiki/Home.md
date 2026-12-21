@@ -4,7 +4,7 @@ Video player (mpv-backed)
 
 ## Overview
 
-`SigmaOS-player` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-player` — Video player (mpv-backed). It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
